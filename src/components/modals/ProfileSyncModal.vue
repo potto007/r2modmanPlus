@@ -252,15 +252,17 @@ function statusClass(status: SyncStatus): string {
                             <input id="profile-sync-clone-local" v-model="cloneLocalName" class="input" type="text" autocomplete="off" :disabled="isBusy" @keyup.enter="clone"/>
                         </div>
                     </div>
-                    <span class="tag is-dark" v-if="cloneLocalNameSafe === ''">
-                        {{ t('translations.modals.createProfile.tagStates.required') }}
-                    </span>
-                    <span class="tag is-success" v-else-if="!doesProfileExist(cloneLocalName)">
-                        {{ t('translations.modals.createProfile.tagStates.valid', { profileName: cloneLocalNameSafe }) }}
-                    </span>
-                    <span class="tag is-danger" v-else>
-                        {{ t('translations.modals.createProfile.tagStates.error', { profileName: cloneLocalNameSafe }) }}
-                    </span>
+                    <template v-if="!isBusy">
+                        <span class="tag is-dark" v-if="cloneLocalNameSafe === ''">
+                            {{ t('translations.modals.createProfile.tagStates.required') }}
+                        </span>
+                        <span class="tag is-success" v-else-if="!doesProfileExist(cloneLocalName)">
+                            {{ t('translations.modals.createProfile.tagStates.valid', { profileName: cloneLocalNameSafe }) }}
+                        </span>
+                        <span class="tag is-danger" v-else>
+                            {{ t('translations.modals.createProfile.tagStates.error', { profileName: cloneLocalNameSafe }) }}
+                        </span>
+                    </template>
                 </template>
             </template>
 
