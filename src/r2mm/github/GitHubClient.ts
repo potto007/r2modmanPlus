@@ -123,6 +123,9 @@ export default class GitHubClient {
         const headers: Record<string, string> = {
             'Accept': accept,
             'X-GitHub-Api-Version': API_VERSION,
+            // Chromium ignores Vary: Accept, so a cached metadata response for a
+            // contents URL would be served for the raw download of the same URL.
+            'Cache-Control': 'no-cache',
         };
         const token = await this.tokenProvider();
         if (token) {

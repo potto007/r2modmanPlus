@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import Axios from 'axios';
+import { describe, expect, test, vi } from 'vitest';
 import R2Error from '../../../../../src/model/errors/R2Error';
-import { parseRepository, repositoryToString, utf8ToBase64 } from '../../../../../src/r2mm/github/GitHubClient';
+import GitHubClient, { parseRepository, repositoryToString, utf8ToBase64 } from '../../../../../src/r2mm/github/GitHubClient';
 
 describe('parseRepository', () => {
     test.each([
@@ -46,5 +47,20 @@ describe('utf8ToBase64', () => {
     test('encodes inputs longer than one chunk', () => {
         const input = 'x'.repeat(100000);
         expect(utf8ToBase64(input)).toBe(Buffer.from(input, 'utf8').toString('base64'));
+    });
+});
+
+describe('request caching', () => {
+    test.each([
+        ['metadata', (client: GitHubClient) => client.getContentMeta({ owner: 'o', name: 'r' }, 'profiles/a/profile.r2z')],
+        ['raw content', (client: GitHubClient) => client.getRawContent({ owner: 'o', name: 'r' }, 'profiles/a/profile.r2z')],
+    ])('bypasses the browser cache for %s', async (_label, call) => {
+        const request = vi.spyOn(Axios, 'request').mockResolvedValue({ data: {} } as any);
+        try {
+            await call(new GitHubClient(async () => null)).catch(() => undefined);
+            expect(request).toHaveBeenCalledWith(expect.objectContaining({ headers: expect.objectContaining({ 'Cache-Control': 'no-cache' }) }));
+        } finally {
+            request.mockRestore();
+        }
     });
 });
